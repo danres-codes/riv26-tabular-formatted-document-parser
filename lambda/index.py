@@ -45,12 +45,14 @@ def write_page(reader, writer, page):
 
 def convert_to_imgs(pdf_path):
     logger.info("Converting PDF to Images")
-    with open(pdf_path, 'rb') as f: 
-        content = f.read()
-    logger.info(content[:1500])
     folder_path = '/tmp/'
-    file_names = pdf2image.convert_from_bytes(content, dpi=500, output_folder=folder_path, fmt='JPEG', paths_only=True)
-    logger.info(f'PDFs are {glob.glob(folder_path+"*.pdf")}')
+    page_count = len(PdfReader(pdf_path).pages)
+    file_names = []
+    # Render one page at a time to keep peak memory low
+    for page in range(1, page_count + 1):
+        file_names.extend(pdf2image.convert_from_path(
+            pdf_path, dpi=200, output_folder=folder_path, fmt='JPEG',
+            first_page=page, last_page=page, thread_count=1, paths_only=True))
     logger.info(f'Images are {file_names}')
     return file_names 
 
